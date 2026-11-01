@@ -62,7 +62,18 @@
     display:flex;gap:8px;align-items:center;pointer-events:auto;
     background:var(--panel);border:1px solid var(--panel-line);
     border-radius:999px;padding:7px 10px;backdrop-filter:blur(6px);
+    /* never wider than the screen: Play and Labels stay pinned, and only the
+       point chips scroll when there are too many to fit (phones) */
+    box-sizing:border-box;max-width:calc(100vw - 20px);
   }
+  .points > *{flex:none}
+  .points .chips{
+    flex:0 1 auto;min-width:0;display:flex;gap:8px;position:relative;
+    overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);
+  }
+  .points .chips::-webkit-scrollbar{display:none}
   .points button{
     font-family:var(--mono);font-size:12px;letter-spacing:.06em;
     color:var(--ink-mid);background:transparent;border:1px solid transparent;
@@ -103,7 +114,9 @@
   }
   @media (max-width:640px){
     .frame{inset:10px}
-    .points{bottom:14px}
+    .points{bottom:14px;gap:4px;padding:6px 6px}
+    .points .chips{gap:4px}
+    .points button{padding:6px 10px}
   }
 </style>
 <script type="importmap">
@@ -503,13 +516,16 @@ function buildPointsBar(){
     sep.className = 'sep';
     $points.appendChild(sep);
   }
+  const chips = document.createElement('span');
+  chips.className = 'chips';
   POINTS.forEach((pt, i) => {
     const b = document.createElement('button');
     b.textContent = pt.name || `P${i + 1}`;
     b.dataset.i = i;
     b.onclick = () => { stopPlay(); goPoint(i); };
-    $points.appendChild(b);
+    chips.appendChild(b);
   });
+  $points.appendChild(chips);
   const lbl = document.createElement('span');
   lbl.className = 'sep';
   $points.appendChild(lbl);
@@ -524,6 +540,15 @@ function syncPointsBar(){
   $points.querySelectorAll('button[data-i]').forEach(b => {
     b.classList.toggle('on', Number(b.dataset.i) === PI);
   });
+  // keep the active chip visible when the chip strip scrolls (playback, arrows)
+  const chips = $points.querySelector('.chips');
+  const on = chips && chips.querySelector('button.on');
+  if (on && chips.scrollWidth > chips.clientWidth){
+    chips.scrollTo({
+      left: on.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
+  }
 }
 function goPoint(i){ applyPoint(i, false); }
 
