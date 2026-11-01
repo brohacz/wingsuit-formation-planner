@@ -161,10 +161,12 @@ function switchPoint(i, fromPlay, noAnim) {
 // Dive playback: step through the points from the top in slow motion —
 // PLAY_MS per point, of which the first PLAY_FLIGHT_MS is the flight. Any
 // manual point switch, edit-modal open, or drag stops the run. The run starts
-// with an instant jump to point 1 and a short PLAY_START_MS pause.
+// with an instant jump to point 1 and a short PLAY_START_MS pause, plus
+// PLAY_RESET_MS when it had to reset to point 1.
 const PLAY_MS = 4200;
 const PLAY_FLIGHT_MS = 2800;
 const PLAY_START_MS = 200;
+const PLAY_RESET_MS = 300;
 let _playT = null;
 
 function stopPlay() {
@@ -186,8 +188,9 @@ function startPlay() {
         _playT = setTimeout(step, PLAY_MS);
     };
     // reset to point 1 instantly (no rewind glide), then step almost at once
-    if (PI !== 0) switchPoint(0, true, true);
-    _playT = setTimeout(step, PLAY_START_MS);
+    const reset = PI !== 0;
+    if (reset) switchPoint(0, true, true);
+    _playT = setTimeout(step, PLAY_START_MS + (reset ? PLAY_RESET_MS : 0));
     renderPoints();
 }
 

@@ -489,7 +489,7 @@ const ICON_SCALE_ONE = 1;
 
 /* ---------- points bar ---------- */
 const $points = document.getElementById('points');
-let playing = false, playT = 0;
+let playing = false, playT = 0; // playT = time of the next playback step
 function buildPointsBar(){
   $points.innerHTML = '';
   if (POINTS.length > 1){
@@ -534,15 +534,21 @@ function toggleLabels(btn){
 }
 
 /* ---------- playback ---------- */
+// Like the 2D planner: Play snaps straight to point 1 (no rewind glide) and
+// takes the first step after PLAY_START_MS, plus PLAY_RESET_MS when it had to
+// reset to point 1, so the restarted formation registers before it moves.
 const PLAY_MS = 3600;
+const PLAY_START_MS = 200;
+const PLAY_RESET_MS = 300;
 function togglePlay(){ playing ? stopPlay() : startPlay(); }
 function startPlay(){
   if (POINTS.length < 2) return;
   playing = true;
   const b = document.getElementById('btn-play');
   if (b){ b.textContent = '◼ Stop'; }
-  playT = performance.now();
-  if (PI === POINTS.length - 1) goPoint(0);
+  const reset = PI !== 0;
+  if (reset) applyPoint(0, true);
+  playT = performance.now() + PLAY_START_MS + (reset ? PLAY_RESET_MS : 0);
 }
 function stopPlay(){
   playing = false;
@@ -618,8 +624,8 @@ renderer.setAnimationLoop(() => {
   const t = clock.elapsedTime;
 
   // advance playback
-  if (playing && performance.now() - playT > PLAY_MS){
-    playT = performance.now();
+  if (playing && performance.now() >= playT){
+    playT = performance.now() + PLAY_MS;
     if (PI >= POINTS.length - 1) stopPlay();
     else goPoint(PI + 1);
   }
