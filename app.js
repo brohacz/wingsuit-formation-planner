@@ -143,7 +143,9 @@ function animatePointSwitch(prev, slow) {
     });
 }
 
-function switchPoint(i, fromPlay) {
+// `noAnim` jumps straight to the point without the FLIP glide (playback's
+// rewind to point 1).
+function switchPoint(i, fromPlay, noAnim) {
     if (!fromPlay) stopPlay();
     if (i === PI || i < 0 || i >= PTS.length) return;
     const prev = capturePilotRects();
@@ -153,14 +155,16 @@ function switchPoint(i, fromPlay) {
     _suppressAnim = true;
     _centerScroll = true;
     render();
-    animatePointSwitch(prev, fromPlay);
+    if (!noAnim) animatePointSwitch(prev, fromPlay);
 }
 
 // Dive playback: step through the points from the top in slow motion —
 // PLAY_MS per point, of which the first PLAY_FLIGHT_MS is the flight. Any
-// manual point switch, edit-modal open, or drag stops the run.
+// manual point switch, edit-modal open, or drag stops the run. The run starts
+// with an instant jump to point 1 and a short PLAY_START_MS pause.
 const PLAY_MS = 4200;
 const PLAY_FLIGHT_MS = 2800;
+const PLAY_START_MS = 200;
 let _playT = null;
 
 function stopPlay() {
@@ -181,11 +185,9 @@ function startPlay() {
         switchPoint(PI + 1, true);
         _playT = setTimeout(step, PLAY_MS);
     };
-    // starting from point 1 skips the rewind flight, so only hold the
-    // formation for the usual pause before stepping instead of a full tick
-    const first = PI === 0 ? PLAY_MS - PLAY_FLIGHT_MS : PLAY_MS;
-    if (PI !== 0) switchPoint(0, true);
-    _playT = setTimeout(step, first);
+    // reset to point 1 instantly (no rewind glide), then step almost at once
+    if (PI !== 0) switchPoint(0, true, true);
+    _playT = setTimeout(step, PLAY_START_MS);
     renderPoints();
 }
 
