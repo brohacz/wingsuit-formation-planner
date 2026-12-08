@@ -343,6 +343,9 @@ input[type='text']:focus-visible,
     color: var(--color-text-primary);
     border-color: var(--color-border-primary);
 }
+.pt-ico {
+    display: block;
+}
 .pt-btn:disabled {
     opacity: 0.35;
     cursor: default;

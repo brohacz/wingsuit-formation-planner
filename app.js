@@ -850,7 +850,12 @@ function renderPoints() {
     mk('&#9998;', 'Rename point', renamePoint);
     mk('&#9664;', 'Move point earlier', () => movePoint(-1), PI === 0);
     mk('&#9654;', 'Move point later', () => movePoint(1), PI === PTS.length - 1);
-    mk('&times;', 'Delete point', delPoint, PTS.length < 2);
+    mk(
+        '<svg class="pt-ico" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.75 6.5v4.5M9.25 6.5v4.5"/></svg>',
+        'Delete point',
+        delPoint,
+        PTS.length < 2
+    );
     bar.appendChild(acts);
 }
 
